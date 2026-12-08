@@ -4,175 +4,573 @@
   "name": "DirecTV",
   "description": {
     "en": "DirecTV receivers: current channel, change channel, remote control, standby",
-    "fr": "Intégration DirecTV pour Gladys Assistant.",
-    "de": "DirecTV-Integration für Gladys Assistant.",
-    "es": "Integración de DirecTV para Gladys Assistant."
+    "fr": "Récepteurs DirecTV : chaîne en cours, zapping, télécommande et veille",
+    "de": "DirecTV-Receiver: aktueller Sender, Umschalten, Fernbedienung, Standby",
+    "es": "Receptores DirecTV: canal actual, cambio de canal, mando y espera"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-directv:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-directv/main/cover.png",
   "categories": ["multimedia"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "On the receiver, allow external access (Settings → Whole-Home → External Device), then enter its IP address.",
+        "fr": "Sur le récepteur, autorisez l'accès externe (Paramètres → Whole-Home → Appareil externe), puis saisissez son adresse IP.",
+        "de": "Erlauben Sie am Receiver den externen Zugriff (Einstellungen → Whole-Home → Externes Gerät) und geben Sie die IP-Adresse ein.",
+        "es": "En el receptor, permita el acceso externo (Ajustes → Whole-Home → Dispositivo externo) e introduzca su dirección IP."
+      }
     },
     {
-      "key": "latitude",
+      "key": "host",
+      "type": "text",
+      "label": {
+        "en": "Receiver address",
+        "fr": "Adresse du récepteur",
+        "de": "Adresse des Receivers",
+        "es": "Dirección del receptor"
+      },
+      "description": {
+        "en": "IP address or host name of the receiver on your network.",
+        "fr": "Adresse IP ou nom d'hôte du récepteur sur votre réseau.",
+        "de": "IP-Adresse oder Hostname des Receivers in Ihrem Netzwerk.",
+        "es": "Dirección IP o nombre de host del receptor en su red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
+    },
+    {
+      "key": "port",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Port",
+        "fr": "Port",
+        "de": "Port",
+        "es": "Puerto"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Port of the receiver API (8080 by default).",
+        "fr": "Port de l'API du récepteur (8080 par défaut).",
+        "de": "Port der Receiver-API (standardmäßig 8080).",
+        "es": "Puerto de la API del receptor (8080 por defecto)."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 8080,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "client_address",
+      "type": "text",
+      "label": {
+        "en": "Client address",
+        "fr": "Adresse du client",
+        "de": "Client-Adresse",
+        "es": "Dirección del cliente"
+      },
+      "description": {
+        "en": "Leave 0 for the main receiver, or enter the address of a Genie client box.",
+        "fr": "Laissez 0 pour le récepteur principal, ou saisissez l'adresse d'un boîtier client Genie.",
+        "de": "0 für den Haupt-Receiver lassen oder die Adresse einer Genie-Client-Box eingeben.",
+        "es": "Deje 0 para el receptor principal o introduzca la dirección de un cliente Genie."
+      },
+      "required": false,
+      "default": "0"
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the receiver is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du récepteur, en secondes (une minute minimum).",
+        "de": "Wie oft der Receiver gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del receptor, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "channel_changed",
+      "label": {
+        "en": "Channel changed",
+        "fr": "Chaîne changée",
+        "de": "Sender gewechselt",
+        "es": "Canal cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The receiver switched to another channel.",
+        "fr": "Le récepteur est passé sur une autre chaîne.",
+        "de": "Der Receiver wechselte zu einem anderen Sender.",
+        "es": "El receptor cambió a otro canal."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Receiver",
+            "fr": "Récepteur",
+            "de": "Receiver",
+            "es": "Receptor"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel number",
+            "fr": "Numéro de chaîne",
+            "de": "Sendernummer",
+            "es": "Número de canal"
+          },
+          "min": 1,
+          "max": 9999
+        }
+      ],
+      "variables": [
+        {
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel number",
+            "fr": "Numéro de chaîne",
+            "de": "Sendernummer",
+            "es": "Número de canal"
+          }
+        },
+        {
+          "key": "callsign",
+          "type": "string",
+          "label": {
+            "en": "Channel name",
+            "fr": "Nom de la chaîne",
+            "de": "Sendername",
+            "es": "Nombre del canal"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Program title",
+            "fr": "Titre du programme",
+            "de": "Sendungstitel",
+            "es": "Título del programa"
+          }
+        }
+      ]
+    },
+    {
+      "key": "power_changed",
+      "label": {
+        "en": "Receiver on or standby",
+        "fr": "Récepteur allumé ou en veille",
+        "de": "Receiver an oder Standby",
+        "es": "Receptor encendido o en espera"
+      },
+      "description": {
+        "en": "The receiver went on or into standby.",
+        "fr": "Le récepteur s'est allumé ou mis en veille.",
+        "de": "Der Receiver wurde eingeschaltet oder in Standby versetzt.",
+        "es": "El receptor se encendió o pasó a espera."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Receiver",
+            "fr": "Récepteur",
+            "de": "Receiver",
+            "es": "Receptor"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "An",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "standby",
+              "label": {
+                "en": "Standby",
+                "fr": "En veille",
+                "de": "Standby",
+                "es": "En espera"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "change_channel",
+      "label": {
+        "en": "Change channel",
+        "fr": "Changer de chaîne",
+        "de": "Sender wechseln",
+        "es": "Cambiar de canal"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Tune the receiver to a channel number.",
+        "fr": "Règle le récepteur sur un numéro de chaîne.",
+        "de": "Stellt den Receiver auf eine Sendernummer ein.",
+        "es": "Sintoniza el receptor en un número de canal."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel number",
+            "fr": "Numéro de chaîne",
+            "de": "Sendernummer",
+            "es": "Número de canal"
+          },
+          "required": true,
+          "min": 1,
+          "max": 9999
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel tuned",
+            "fr": "Chaîne réglée",
+            "de": "Eingestellter Sender",
+            "es": "Canal sintonizado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "send_key",
+      "label": {
+        "en": "Press a remote key",
+        "fr": "Appuyer sur une touche",
+        "de": "Fernbedienungstaste drücken",
+        "es": "Pulsar una tecla del mando"
+      },
+      "description": {
+        "en": "Send a remote-control key to the receiver (power, play, guide...).",
+        "fr": "Envoie une touche de télécommande au récepteur (veille, lecture, guide...).",
+        "de": "Sendet eine Fernbedienungstaste an den Receiver (Power, Wiedergabe, Guide ...).",
+        "es": "Envía una tecla del mando al receptor (encendido, reproducir, guía...)."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "key",
+          "type": "select",
+          "label": {
+            "en": "Key",
+            "fr": "Touche",
+            "de": "Taste",
+            "es": "Tecla"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "poweron",
+              "label": {
+                "en": "Power on",
+                "fr": "Allumer",
+                "de": "Einschalten",
+                "es": "Encender"
+              }
+            },
+            {
+              "value": "poweroff",
+              "label": {
+                "en": "Standby",
+                "fr": "Mettre en veille",
+                "de": "Standby",
+                "es": "Poner en espera"
+              }
+            },
+            {
+              "value": "play",
+              "label": {
+                "en": "Play",
+                "fr": "Lecture",
+                "de": "Wiedergabe",
+                "es": "Reproducir"
+              }
+            },
+            {
+              "value": "pause",
+              "label": {
+                "en": "Pause",
+                "fr": "Pause",
+                "de": "Pause",
+                "es": "Pausa"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Stop",
+                "de": "Stopp",
+                "es": "Detener"
+              }
+            },
+            {
+              "value": "rew",
+              "label": {
+                "en": "Rewind",
+                "fr": "Retour rapide",
+                "de": "Zurückspulen",
+                "es": "Retroceder"
+              }
+            },
+            {
+              "value": "ffwd",
+              "label": {
+                "en": "Fast forward",
+                "fr": "Avance rapide",
+                "de": "Vorspulen",
+                "es": "Avance rápido"
+              }
+            },
+            {
+              "value": "record",
+              "label": {
+                "en": "Record",
+                "fr": "Enregistrer",
+                "de": "Aufnehmen",
+                "es": "Grabar"
+              }
+            },
+            {
+              "value": "chanup",
+              "label": {
+                "en": "Channel up",
+                "fr": "Chaîne suivante",
+                "de": "Sender hoch",
+                "es": "Canal siguiente"
+              }
+            },
+            {
+              "value": "chandown",
+              "label": {
+                "en": "Channel down",
+                "fr": "Chaîne précédente",
+                "de": "Sender runter",
+                "es": "Canal anterior"
+              }
+            },
+            {
+              "value": "prev",
+              "label": {
+                "en": "Previous channel",
+                "fr": "Dernière chaîne",
+                "de": "Letzter Sender",
+                "es": "Canal anterior visto"
+              }
+            },
+            {
+              "value": "guide",
+              "label": {
+                "en": "Guide",
+                "fr": "Guide",
+                "de": "Programmführer",
+                "es": "Guía"
+              }
+            },
+            {
+              "value": "menu",
+              "label": {
+                "en": "Menu",
+                "fr": "Menu",
+                "de": "Menü",
+                "es": "Menú"
+              }
+            },
+            {
+              "value": "info",
+              "label": {
+                "en": "Info",
+                "fr": "Infos",
+                "de": "Info",
+                "es": "Información"
+              }
+            },
+            {
+              "value": "list",
+              "label": {
+                "en": "Playlist",
+                "fr": "Liste",
+                "de": "Liste",
+                "es": "Lista"
+              }
+            },
+            {
+              "value": "exit",
+              "label": {
+                "en": "Exit",
+                "fr": "Quitter",
+                "de": "Beenden",
+                "es": "Salir"
+              }
+            },
+            {
+              "value": "back",
+              "label": {
+                "en": "Back",
+                "fr": "Retour",
+                "de": "Zurück",
+                "es": "Atrás"
+              }
+            },
+            {
+              "value": "select",
+              "label": {
+                "en": "OK / Select",
+                "fr": "OK / Sélectionner",
+                "de": "OK / Auswählen",
+                "es": "OK / Seleccionar"
+              }
+            },
+            {
+              "value": "up",
+              "label": {
+                "en": "Up",
+                "fr": "Haut",
+                "de": "Hoch",
+                "es": "Arriba"
+              }
+            },
+            {
+              "value": "down",
+              "label": {
+                "en": "Down",
+                "fr": "Bas",
+                "de": "Runter",
+                "es": "Abajo"
+              }
+            },
+            {
+              "value": "left",
+              "label": {
+                "en": "Left",
+                "fr": "Gauche",
+                "de": "Links",
+                "es": "Izquierda"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "en": "Right",
+                "fr": "Droite",
+                "de": "Rechts",
+                "es": "Derecha"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Key sent",
+            "fr": "Touche envoyée",
+            "de": "Taste gesendet",
+            "es": "Tecla enviada"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "receiver_status",
+      "label": {
+        "en": "DirecTV receiver",
+        "fr": "Récepteur DirecTV",
+        "de": "DirecTV-Receiver",
+        "es": "Receptor DirecTV"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Current channel and program, with channel, pause and standby buttons.",
+        "fr": "Chaîne et programme en cours, avec boutons de chaîne, pause et veille.",
+        "de": "Aktueller Sender und Sendung mit Tasten für Sender, Pause und Standby.",
+        "es": "Canal y programa actuales, con botones de canal, pausa y espera."
+      },
+      "icon": "tv",
       "action_timeout_seconds": 15
     }
   ]

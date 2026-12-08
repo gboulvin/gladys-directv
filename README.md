@@ -2,7 +2,7 @@
 
 DirecTV receivers: current channel, change channel, remote control, standby
 
-_Intégration DirecTV pour Gladys Assistant._
+_Récepteurs DirecTV : chaîne en cours, zapping, télécommande et veille (API locale)._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
