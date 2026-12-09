@@ -33,7 +33,7 @@
     },
     {
       "key": "host",
-      "type": "text",
+      "type": "string",
       "label": {
         "en": "Receiver address",
         "fr": "Adresse du récepteur",
@@ -76,7 +76,7 @@
     },
     {
       "key": "client_address",
-      "type": "text",
+      "type": "string",
       "label": {
         "en": "Client address",
         "fr": "Adresse du client",
