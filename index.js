@@ -16,7 +16,7 @@
 // -----------------------------------------------------------------------------
 
 import { GladysIntegration, logger } from '@gladysassistant/integration-sdk';
-import { normalizeConfig } from './src/config.js';
+import { normalizeConfig, readConfig } from './src/config.js';
 import {
   DEVICE_BLUEPRINTS,
   buildDiscoveredDevices,
@@ -139,11 +139,15 @@ async function reportConnection() {
 }
 
 // --- Connection lifecycle ----------------------------------------------------
-gladys.on('connected', async () => {
-  config = normalizeConfig(await gladys.getConfig());
+// Nobody awaits this listener: an error escaping it would stop the container.
+const onConnected = async () => {
+  config = await readConfig(gladys);
   await reportConnection();
   refreshWidgets(gladys);
-});
+};
+gladys.on('connected', () =>
+  onConnected().catch((err) => logger.error(`Start failed: ${err.message}`)),
+);
 
 // --- Graceful shutdown -------------------------------------------------------
 // The SDK disconnects cleanly and exits with
